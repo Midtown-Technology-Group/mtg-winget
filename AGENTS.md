@@ -8,7 +8,7 @@ This repository publishes the private WinGet REST feed for Midtown tools. Read [
 
 ## Verification
 
-The deployment workflow runs `npm --prefix api test` with `WINGET_DATA_ROOT` set to the repository root, then `./scripts/prepare_site.ps1` in PowerShell. Reproduce those checks for feed/API changes and inspect the generated diff. They do not prove the Azure site was deployed or a client can install the package.
+For feed/API changes, run [`python scripts/check_site.py`](README.md#local-verification) and inspect the generated diff. This runs the deployment checks (`npm --prefix api test` with `WINGET_DATA_ROOT` set to the copy's root, then `./scripts/prepare_site.ps1` in PowerShell) and the [PR workflow's](.github/workflows/validate-site.yml) staged payload tests in a temporary directory. They do not prove the Azure site was deployed or a client can install the package.
 
 Use [.github/workflows/update-package.yml](.github/workflows/update-package.yml) for the package-update PR path and [.github/workflows/deploy-feed.yml](.github/workflows/deploy-feed.yml) for feed deployment. Releases and MSI builds belong in each toy's source repository. Confirm the installer asset, version, hash, and ProductCode before updating the feed.
 

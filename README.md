@@ -53,12 +53,26 @@ winget source remove mtg-tools
 winget source add -n mtg-tools -a https://winget.midtowntg.com/api -t Microsoft.Rest
 winget source update mtg-tools
 ```
-```
 
 Use `--source mtg-tools` to pin an MTG package and `--source winget` to keep a
 command away from this feed entirely. `scripts/install-package.ps1` does that
 pinning for you (`-DryRun` prints the command) when determinism matters more than
 dynamic selection.
+
+## Local verification
+
+Run `python scripts/check_site.py` with Python 3, Node.js 18+ with npm, and
+PowerShell 7 (`pwsh`) on PATH. It runs the [PR checks](.github/workflows/validate-site.yml)
+on a temporary copy of your working files, including uncommitted edits. It leaves
+your `_site/` and `api/data/` alone.
+
+The command prints each step and stops on the first failure. The API tests read
+the source files. PowerShell stages them, then the Node tests check the staged
+homepage, discovery routes and indexed manifests with remote fallback disabled.
+A pass doesn't verify Azure deployment or a Windows installation.
+
+To test the checker itself and the package input validation, run
+`python -m unittest discover -s tests`.
 
 ## Operations
 
