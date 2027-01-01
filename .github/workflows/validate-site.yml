@@ -13,6 +13,7 @@ on:
       - "api/**"
       - "scripts/prepare_site.ps1"
       - "tests/site-payload.test.js"
+      - ".github/workflows/deploy-feed.yml"
       - ".github/workflows/validate-site.yml"
 
 permissions: {}

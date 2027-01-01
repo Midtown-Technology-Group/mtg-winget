@@ -38,13 +38,16 @@ test("staged routes reach discovery files and the search function", () => {
   const { bindings } = json(root, "api/manifestSearch/function.json");
   const search = bindings.find(binding => binding.type === "httpTrigger");
   assert.ok(search?.methods.includes("post"), "manifestSearch must accept POST");
-  for (const [path, target] of [
-    ["/", "/source.json"],
-    ["/information", "/information.json"],
-    ["/api/information", "/information.json"],
-    ["/manifestSearch", `/api/${search.route}`]
+  for (const [method, path, target] of [
+    ["GET", "/", "/source.json"],
+    ["GET", "/information", "/information.json"],
+    ["GET", "/api/information", "/information.json"],
+    ["POST", "/manifestSearch", `/api/${search.route}`]
   ]) {
-    assert.equal(routes.find(({ route }) => route === path)?.rewrite, target, path);
+    const match = routes.find(({ route, methods }) =>
+      route === path && (methods === undefined || (Array.isArray(methods) && methods.includes(method)))
+    );
+    assert.equal(match?.rewrite, target, `${method} ${path} must rewrite to ${target}`);
   }
 });
 
