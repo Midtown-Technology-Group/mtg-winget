@@ -1,0 +1,39 @@
+name: Validate WinGet site payload
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - "index.html"
+      - "source.json"
+      - "information.json"
+      - "staticwebapp.config.json"
+      - "index.json"
+      - "packageManifests/**"
+      - "api/**"
+      - "scripts/prepare_site.ps1"
+      - "tests/site-payload.test.js"
+      - ".github/workflows/deploy-feed.yml"
+      - ".github/workflows/validate-site.yml"
+
+permissions: {}
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4
+        with:
+          persist-credentials: false
+
+      - name: Test REST source helper
+        env:
+          WINGET_DATA_ROOT: ${{ github.workspace }}
+        run: npm --prefix api test
+
+      - name: Prepare site payload
+        shell: pwsh
+        run: ./scripts/prepare_site.ps1
+
+      - name: Check staged site and API data
+        run: node --test tests/site-payload.test.js
